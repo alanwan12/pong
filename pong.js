@@ -109,29 +109,38 @@ function checkPosition() {
     }
 }
 
+var gameOver = false;
+
 function game() {
-  if (score1==11) {
-    context.font = "70px Arial Black";
-    context.fillStyle = "white";
-    context.fillText("Player1 Wins!", 425,300);
-    Render.stop(render);
-    Engine.stop(engine);
-  } else if (score2==11) {
-    context.font = "70px Arial Black";
-    context.fillStyle = "white";
-    context.fillText("Player2 Wins!", 425,300);
-    Render.stop(render);
-    Engine.stop(engine);
-  }
+  if (gameOver) return;
 
   context.clearRect(0, 0, background.width, background.height);
-  checkBall();
+  if (score1 < 11 && score2 < 11) {
+    checkBall();
+  }
   context.font = "150px Impact";
   context.fillStyle = "white";
   context.fillText(score1, 425,200);
   context.fillText(score2, 825,200);
+
+  var winner = score1 >= 11 ? "Player1" : (score2 >= 11 ? "Player2" : null);
+  if (winner) {
+    // Draw the message after clearing the overlay so it stays on screen.
+    context.font = "70px Arial Black";
+    context.fillStyle = "white";
+    context.fillText(winner + " Wins!", 425,300);
+    context.font = "30px Arial";
+    context.fillText("Press Space to play again", 525, 360);
+    Render.stop(render);
+    engine.timing.timeScale = 0; // Matter 0.14.2 has no Engine.stop; freeze the physics instead
+    gameOver = true;
+  }
 }
 function keyPush(evt) {
+    if (gameOver) {
+        if (evt.keyCode === 32) location.reload();
+        return;
+    }
 
     switch(evt.keyCode) {
         case 87:
